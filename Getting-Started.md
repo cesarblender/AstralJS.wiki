@@ -31,7 +31,24 @@ The AstralJS framework follows a simple and organized structure to help you buil
 
 ## Setup
 
-First, in `main.ts` file, write a basic server config
+First, create a `tsconfig.json` file with this config
+
+```json
+{
+  "compilerOptions": {
+    "target": "es2016",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "module": "commonjs",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "skipLibCheck": true
+  }
+}
+```
+
+Then, in `main.ts` file, write a basic server config
 
 ```typescript
 // main.ts
