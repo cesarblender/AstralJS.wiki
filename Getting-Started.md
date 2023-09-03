@@ -22,7 +22,7 @@ The AstralJS framework follows a simple and organized structure to help you buil
 - **src/**
   - **main.ts:** This is the entry point of your server application. In `main.ts`, you'll configure and set up your server, inject global middleware, and establish essential server settings.
 
-  - **model/:** The `model/` folder is where you create and manage your data models. These models define the structure of your data, interact with your database, and provide a structured way to work with your application's data.
+  - **models/:** The `models/` folder is where you create and manage your data models. These models define the structure of your data, interact with your database, and provide a structured way to work with your application's data.
 
   - **router/**
     - **index.ts:** In the `router/` directory, you'll find the `index.ts` file. This file is the central hub for registering controllers.
