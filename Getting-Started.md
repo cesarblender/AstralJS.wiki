@@ -46,7 +46,7 @@ class MyServer extends Server {
     }
   }
 
-  public abstract controllers: ControllerClass[] = controllers
+  public controllers: ControllerClass[] = controllers
 }
 ```
 
