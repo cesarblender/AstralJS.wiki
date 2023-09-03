@@ -107,6 +107,16 @@ import { MyController } from './mycontroller'
 export const controllers: ControllerClass[] = [MyController]
 ```
 
+Add a constructor to the main server class
+
+```typescript
+constructor () {
+  super()
+
+  this.implementRouter()
+}
+```
+
 ## Starting the server
 
 And there you go, now to start the server, just add this line at the end of your `main.ts` file
