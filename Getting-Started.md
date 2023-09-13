@@ -1,132 +1,131 @@
-Welcome to AstralJS Framework Documentation.
-In this section you will learn how to create a basic server using AstralJS
+# Getting Started
 
-## Creating the project
+This is a quick guide that explains how AstralJS work.
 
-1. Create a NodeJS project
-```bash
-mkdir my-server && cd my-server
-pnpm init
-```
+## Project Structure
 
-2. Install dependencies
-```bash
-pnpm i @astralstack/astraljs
-pnpm i -D ts-node @types/node typescript
-```
+The **AstralJS** Framework is using the RCS (Router-Controller-Service) pattern, that is based on MVC (Model-View-Controller) pattern.
 
-3. Create project structure
+- Router: Here you define the route, e.g: the route path, the **middlewares**, **api version**, **body schema**, if is a **JWT-Protected** route, etc.
+- Controller: Here you define all business logic, e.g: manipulate the request body, call the **Service** to execute database actions, etc.
+- Service: Here you define all database-related actions.
 
-The AstralJS framework follows a simple and organized structure to help you build powerful Node.js applications. Here's an overview of the basic directory structure:
+This is the file structure
 
-- **src/**
-  - **main.ts:** This is the entry point of your server application. In `main.ts`, you'll configure and set up your server, inject global middleware, and establish essential server settings.
+- src/
+  - server.ts <-- Here you define the core of your server, and all of your main settings.
+  - router/
+    - index.ts <-- Here you register all the routes
+    - /routes <-- Here you define all the routes
+      - index.route.ts
+    - /controllers <-- Here you define all the controllers
+      - index.controller.ts
+    - /services <-- Here you define all the services
+      - index.service.ts
 
-  - **models/:** The `models/` folder is where you create and manage your data models. These models define the structure of your data, interact with your database, and provide a structured way to work with your application's data.
+## Explaining server.ts
 
-  - **router/**
-    - **index.ts:** In the `router/` directory, you'll find the `index.ts` file. This file is the central hub for registering controllers.
-
-    - **...your controllers.ts:**  Here you will define all the business logic for your API routes. Here, you connect incoming HTTP requests to the appropriate controllers and actions, handling the core functionality of your application.
-
-## Setup
-
-First, create a `tsconfig.json` file with this config
-
-```json
-{
-  "compilerOptions": {
-    "target": "es2016",
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-    "module": "commonjs",
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "strict": true,
-    "skipLibCheck": true
-  }
-}
-```
-
-Then, in `main.ts` file, write a basic server config
+Here you define the core of your server
 
 ```typescript
-// main.ts
-import { Server, type ServerSettings, type ControllerClass } from '@astralstack/astraljs'
+import { createServer } from "@astralstack/astraljs";
 
-import { controllers } from './router'
+import { endpoints } from "./router";
 
-class MyServer extends Server {
-  public getSettings (): Partial<ServerSettings> {
+const server = createServer({
+  endpoints,
+});
+
+server.start();
+```
+
+This is a basic server. by default it uses port `3000`, but you can change it in settings
+
+```typescript
+const server = createServer({
+  port: 5000 /* e.g: 5000, or 8000, whatever port you want */,
+});
+```
+
+To view all the settings avaliable [click here](./Server-Settings).
+
+## Defining router
+
+In `src/router/index.ts` you will find something like this
+
+```typescript
+import { Endpoints } from "@astralstack/astraljs";
+
+import { homeRoute } from "./routes/index.route";
+
+export const endpoints: Endpoints = [
+  homeRoute,
+  /* Here you register all of your routes*/
+];
+```
+
+## Defining a route
+
+To define a route, create a file in `src/router/routes/<your route>.route.ts` (replace `<your route>` with the name of your route!!!)
+
+This is an example of a route
+
+```typescript
+import { get, parseUrl } from "@astralstack/astraljs";
+
+import { homeController } from "../controllers/index.controller";
+
+export const homeRoute = get({
+  settings: {
+    path: parseUrl("/"),
+  },
+  controller: homeController,
+});
+```
+
+To view all route settings [click here](./Route-Settings)
+
+## Defining a controller
+
+To define a controller, do something like this:
+
+Create a file in `src/router/controllers/<the name of your controller>.controller.ts`
+
+```typescript
+import { Controller, HTTPMethods } from "@astralstack/astraljs";
+
+import { getMyData } from "../services/index.service.ts";
+
+// Controller<BodyType>
+// BodyType is to specify the type of your request body, we will explain that on another article
+export const homeController: Controller<null> = async (params) => {
+  const myData = await getMyData();
+
+  return {
+    data: myData,
+    message: "A hello world message from AstralJS", // An optional message to give the client a description of the response (in case of need it!)
+    status: HTTPMethods.OK,
+  };
+};
+```
+
+## Defining a service
+
+to define a service, create a file in `src/router/services/<the name of your service>.service.ts`
+
+```typescript
+export async function getMyData() {
+    // This is to simulate a data obtention from a database
+    // Here you will call e.g. MongoDB, MySQL, SQLite, etc.
+
+    await new Promise((resolve) => setTimeOut(resolve, 3000))
+
     return {
-      /* Write your server settings here */
+        helloMesage: "Hello, World! From AstralJS!!"
     }
-  }
-
-  public controllers: ControllerClass[] = controllers
 }
 ```
 
-In `router/index.ts` define a controllers variable to register all the controllers of your app
+## What's next?
 
-```typescript
-// router/index.ts
-import { type ControllerClass } from '@astralstack/astraljs'
-
-export const controllers: ControllerClass[] = [/* You will register your controllers here later */]
-```
-
-## Create your first controller
-
-First create a file named `router/mycontroller.ts`
-
-```typescript
-// router/mycontroller.ts
-import { Controller, Get } from '@astralstack/astraljs'
-
-/* '/' is the path of the controller */
-@Controller('/')
-export class MyController {
-  /*
-   * Optionally you can define a subroute for the method
-   * eg: @Get('/ok')*/
-  @Get()
-  public index (): string {
-    return 'Hello, World, from AstralJS!'
-  }
-}
-```
-
-Then register your new controller into the `router/index.ts` file
-
-```typescript
-import { MyController } from './mycontroller'
-```
-
-```typescript
-export const controllers: ControllerClass[] = [MyController]
-```
-
-Add a constructor to the main server class
-
-```typescript
-constructor () {
-  super()
-
-  this.implementRouter()
-}
-```
-
-## Starting the server
-
-And there you go, now to start the server, just add this line at the end of your `main.ts` file
-
-```typescript
-new MyServer().bootstrap()
-```
-
-And then run
-
-```bash
-pnpm ts-node ./src/main.ts
-```
+To continue learning how AstralJS works, [click here](./Route-Methods)
